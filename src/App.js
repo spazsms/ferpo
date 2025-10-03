@@ -1,24 +1,58 @@
-import logo from './logo.svg';
-import './App.css';
+import { use, useEffect, useState } from "react";
+import Table from "./Table";
+import api from "./Route";
+import Form from "./Form";
 
 function App() {
+  const [user, setUser] = useState([]);
+  const [trigger, setTrigger] = useState(false);
+  const [updates, setUpdates] = useState([]);
+  const [open, setOpen] = useState(true);
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const res = await api.get("/client");
+        console.log(res.data);
+        setUser(res.data);
+      } catch (error) {
+        console.log(error);
+      }
+    }
+    fetchData();
+  }, [trigger]);
+
+  function handleAdd() {
+    setOpen((prev) => !prev);
+  }
+
+  function handleUpdate(param) {
+    setOpen(false);
+    setUpdates(param);
+  }
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <>
+      <div>
+        <button onClick={handleAdd}>Add User</button>
+      </div>
+      <div hidden={open}>
+        <Form
+          setOpen={setOpen}
+          updates={updates}
+          setUpdates={setUpdates}
+          setUser={setUser}
+          setTrigger={setTrigger}
+        />
+      </div>
+      <div>
+        <Table
+          user={user}
+          handleUpdate={handleUpdate}
+          setTrigger={setTrigger}
+        />
+      </div>
+    </>
   );
 }
 
